@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Page Navigation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Format Display Styles - Using your exact layout */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+        
+        .format-display-container {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .form-pages-wrapper {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .form-container {
+            background-color: #fff;
+            border: 1px solid #000;
+            padding: 25px 30px;
+            width: 8.5in;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            box-sizing: border-box;
+            position: relative;
+            font-family: 'Inter', sans-serif;
+            font-size: 11pt;
+            overflow: visible;
+        }
+
+        /* --- Print Specific Styles --- */
+        @media print {
+            body {
+                background-color: #fff; /* White background for print */
+                padding: 0;
+                margin: 0;
+                display: block; /* Remove flexbox for overall body in print */
+            }
+
+            /* Set A4 page size and margins for printing */
+            @page {
+                size: A4 landscape; /* Try landscape to fit two side-by-side */
+                margin: 1cm;
+            }
+
+            .form-pages-wrapper {
+                flex-direction: row; /* Keep them side-by-side if landscape A4 fits */
+                flex-wrap: wrap; /* Allow wrapping to new line if not enough width */
+                justify-content: center; /* Center horizontally on the printed page */
+                align-items: flex-start;
+                gap: 15px; /* Slightly smaller gap for print */
+                width: auto; /* Let the content determine wrapper width */
+            }
+
+            .form-container {
+                box-shadow: none; /* Remove shadows for printing */
+                border: 1px solid #000 !important; /* Ensure borders are crisp and black */
+                page-break-inside: avoid; /* Keep the entire form on one page if possible */
+                width: 200mm; /* A bit less than half A4 landscape to allow for gap/margins */
+                height: auto; /* Let content dictate height, but try to fit on one page */
+                margin: 0;
+                padding: 20px 25px; /* Adjust padding slightly for print */
+            }
+
+            /* Ensure all lines remain visible and are exactly 1px black */
+            .section-divider,
+            .input-field,
+            .control-no-line,
+            .first-table-container th,
+            .first-table-container td,
+            .first-table-container table,
+            .bottom-left-table-container table,
+            .bottom-left-table-container td {
+                border-color: #000 !important;
+                border-width: 1px !important;
+                background-color: transparent !important; /* No background colors on print */
+            }
+
+            /* Make sure text is black */
+            body, .copy-label, .header-text, .control-info, .form-title, .checkbox-item label, .input-label, .documentary-requirements-title, .remarks-legend p, .first-table-container th, .first-table-container td, .bottom-left-table-container td {
+                color: #000 !important;
+            }
+
+            /* Adjust font sizes slightly for print readability if needed, keeping them consistent */
+            .header-text, .control-info, .checkbox-item label, .input-label, .documentary-requirements-title, .remarks-legend p, .first-table-container th, .first-table-container td, .bottom-left-table-container td {
+                 font-size: 0.75em; /* Slightly larger for print clarity */
+            }
+
+            /* Remove background from copy labels for print */
+            .copy-label {
+                background-color: transparent !important;
+            }
+
+            /* Hide elements not needed in print, if any */
+            .no-print {
+                display: none !important;
+            }
+            
+            .format-display-container {
+                background: white !important;
+                padding: 10px !important;
+                margin: 0 !important;
+            }
+            
+            /* Optimize text and elements for print */
+            .control-no-line {
+                color: #000 !important;
+                font-weight: bold !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            
+            /* Prevent page breaks within forms */
+            .header-section,
+            .form-row,
+            .checkbox-group {
+                page-break-inside: avoid;
+            }
+        }
+
+        /* Header section containing logo, main text, and control info */
+        .header-section {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px; /* Increased margin for better separation */
+        }
+
+        /* Styling for the PUP logo */
+        .logo {
+            width: 70px; /* Slightly adjusted size for better fit */
+            height: auto;
+            margin-right: 10px; /* Reduced margin to bring text closer */
+            flex-shrink: 0; /* Prevent shrinking */
+            padding-top: 3px; /* Fine-tune vertical alignment with text */
+        }
+
+        /* Text content in the header (Republic of the Philippines, etc.) */
+        .header-text {
+            flex-grow: 1;
+            font-size: 0.7rem; /* Fine-tuned font size */
+            line-height: 1.1; /* Adjusted line height for compactness */
+            padding-top: 5px; /* Align text with logo top */
+            font-weight: bold; /* Made header text bolder */
+            text-align: left; /* Changed from center to left alignment */
+            padding-left: 5px; /* Small padding to prevent touching the logo */
+        }
+        .header-text p {
+            margin: 0;
+            padding: 0;
+        }
+
+        .header-text h1 {
+            font-size: 14pt;
+            font-weight: bold;
+            margin: 0 0 2px 0;
+            text-transform: uppercase;
+        }
+
+        .header-text h2 {
+            font-size: 12pt;
+            font-weight: bold;
+            margin: 0 0 2px 0;
+            text-transform: uppercase;
+        }
+
+        /* Control number and date information */
+        .control-info {
+            text-align: right;
+            font-size: 0.65rem; /* Slightly smaller font for control info */
+            line-height: 1.1;
+            margin-left: auto;
+            padding-top: 5px; /* Align text with logo top */
+            display: flex; /* Use flex to align control number with its line */
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+        .control-info p {
+            margin: 0;
+            padding: 0;
+        }
+        .control-no-line {
+            border-bottom: 1px solid #000; /* Ensured 1px thickness */
+            min-height: 18px; /* Ensure line is visible and has space */
+            margin-top: 2px; /* Slight gap from "Rev 1" */
+            width: 100%; /* Ensure it spans the width */
+        }
+
+        /* Main title for the request form */
+        .form-title {
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            margin-bottom: 15px; /* Increased margin */
+            text-align: left;
+            padding-bottom: 3px;
+        }
+
+        .form-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            min-height: 20px;
+        }
+
+        .form-row label {
+            font-size: 10pt;
+            margin-right: 8px;
+            white-space: nowrap;
+        }
+
+        .form-row input[type="text"], .form-row input[type="email"], .form-row input[type="tel"] {
+            border: none;
+            border-bottom: 1px solid #000;
+            background: transparent;
+            font-size: 10pt;
+            padding: 2px 4px;
+            margin: 0 4px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .form-row input[type="text"]:focus, .form-row input[type="email"]:focus, .form-row input[type="tel"]:focus {
+            outline: none;
+            border-bottom: 2px solid #000;
+        }
+
+        /* Checkbox groups for types of inspection */
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            margin-bottom: 15px; /* Increased margin */
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            font-size: 0.7rem;
+            width: 50%; /* Two columns */
+            margin-bottom: 8px; /* Spacing between checkbox items */
+        }
+        .checkbox-item input[type="checkbox"] {
+            margin-right: 8px; /* Space between checkbox and label */
+            transform: scale(0.9); /* Slightly larger checkbox */
+            min-width: 14px; /* Ensure consistent checkbox size */
+            min-height: 14px;
+        }
+        .checkbox-item label {
+            line-height: 1.2;
+        }
+
+        /* Horizontal divider lines */
+        .section-divider {
+            border-bottom: 1px solid #000; /* Ensured 1px thickness */
+            margin-bottom: 15px; /* Consistent margin */
+        }
+
+        /* Rows for input fields (Date, Requested by, etc.) */
+        .input-row {
+            display: flex;
+            align-items: baseline; /* Align labels and fields */
+            margin-bottom: 12px; /* Spacing between rows */
+            width: 100%;
+        }
+        .input-label {
+            font-size: 0.7rem;
+            white-space: nowrap;
+            margin-right: 8px; /* Space between label and field */
+            flex-shrink: 0; /* Prevent label from shrinking */
+            min-width: 180px; /* Increased width for better alignment */
+            text-align: left;
+        }
+        .input-field {
+            flex: 1;
+            border-bottom: 1px solid #000; /* Ensured 1px thickness */
+            min-height: 18px; /* Ensure the line is visible */
+            margin-right: 15px; /* Space before next label */
+        }
+        .input-row .ml-10 { /* Adjusted margin for second label in a row */
+            margin-left: 0; /* Remove left margin */
+            min-width: 180px; /* Same width as first label */
+            text-align: left;
+        }
+
+        /* Documentary Requirements section */
+        .documentary-requirements {
+            margin-top: 15px;
+            margin-bottom: 20px;
+        }
+        .documentary-requirements-title {
+            font-size: 0.7rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        .documentary-requirements-title span {
+            font-style: italic; /* Italicize "To be filled-out by Inspectors" */
+            font-weight: normal;
+            margin-left: 20px; /* Space from the first part of the title */
+        }
+        .documentary-requirements-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* Two equal columns */
+            gap: 10px 20px; /* Vertical and horizontal gap */
+        }
+        .documentary-requirements-grid .checkbox-item {
+            width: auto; /* Let grid handle width */
+            margin-bottom: 0; /* No extra margin here */
+        }
+        .documentary-requirements-grid .checkbox-item .input-field {
+            margin-left: 10px; /* Space for the "Others:" input */
+            min-height: 16px; /* Slightly smaller line for "Others" */
+        }
+
+        .underline-field {
+            border-bottom: 1px solid #000;
+            min-width: 200px;
+            display: inline-block;
+            padding: 2px 4px;
+            margin: 0 4px;
+        }
+
+        .control-no-line {
+            border-bottom: 2px solid #000;
+            min-width: 100px;
+            display: inline-block;
+            padding: 2px 4px;
+            margin: 0 4px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .signature-section {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .signature-box {
+            text-align: center;
+            width: 200px;
+        }
+
+        .signature-line {
+            border-bottom: 1px solid #000;
+            height: 40px;
+            margin-bottom: 5px;
+        }
+
+        /* Copy labels (IMO COPY, SECOND COPY) */
+        .copy-label {
+            position: absolute;
+            font-size: 1.1rem; /* Slightly smaller font */
+            font-weight: bold;
+            padding: 4px 8px; /* Adjusted padding */
+            border-radius: 4px; /* Slightly smaller radius */
+            font-family: Arial, sans-serif; /* Specific font for this label */
+        }
+        .imo-copy {
+            color: #D32F2F; /* Red color */
+            background-color: #FFCDD2; /* Light red background */
+            border: 1px solid #D32F2F;
+            top: 102px; /* Adjusted top position to align with Control No: line */
+            right: 30px; /* Aligned with right padding */
+        }
+        .second-copy {
+            color: #388E3C; /* Green color */
+            background-color: #C8E6C9; /* Light green background */
+            border: 1px solid #388E3C;
+            top: 102px; /* Adjusted top position to align with Control No: line */
+            right: 30px; /* Aligned with right padding */
+        }
+
+        .textarea-field {
+            border: 1px solid #000;
+            width: 100%;
+            min-height: 60px;
+            padding: 5px;
+            font-size: 10pt;
+            font-family: 'Inter', sans-serif;
+            resize: vertical;
+        }
+
+        .textarea-field:focus {
+            outline: none;
+            border: 2px solid #000;
+        }
+
+        .amount-section {
+            margin: 15px 0;
+            padding: 10px;
+            border: 1px solid #000;
+        }
+
+        .amount-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .amount-input {
+            border: none;
+            border-bottom: 1px solid #000;
+            background: transparent;
+            text-align: right;
+            width: 120px;
+            font-size: 10pt;
+            padding: 2px 4px;
+        }
+
+        .total-row {
+            border-top: 2px solid #000;
+            padding-top: 5px;
+            font-weight: bold;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .format-display-container {
+                padding: 10px;
+            }
+            
+            .form-container {
+                padding: 15px;
+                font-size: 10pt;
+                width: 100%;
+                max-width: 100%;
+            }
+            
+            .logo {
+                width: 2cm;
+                height: 2cm;
+            }
+            
+            .header-text h1 {
+                font-size: 12pt;
+            }
+            
+            .header-text h2 {
+                font-size: 11pt;
+            }
+            
+            .checkbox-group {
+                gap: 10px;
+            }
+            
+            .signature-section {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .signature-box {
+                width: 100%;
+            }
+            
+            .form-pages-wrapper {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        /* Hide elements that shouldn't be printed */
+        .no-print {
+            display: block;
+        }
+
+        /* --- New styles for the table and remarks section --- */
+        .main-content-wrapper {
+            display: flex;
+            flex-direction: column; /* Stack sections vertically */
+            gap: 20px; /* Space between the top and bottom sections */
+            align-items: flex-start; /* Align all content to the left */
+            width: 100%; /* Make it fill the form-container's content area */
+            box-sizing: border-box;
+        }
+        .top-section {
+            display: flex;
+            flex-direction: row; /* Arrange remarks and first table side-by-side */
+            gap: 1px; /* Minimal gap between remarks and table */
+            align-items: flex-start; /* Align them at the top */
+            width: 100%; /* Ensure it spans the main-content-wrapper */
+            box-sizing: border-box;
+        }
+        .remarks-legend {
+            flex-shrink: 0; /* Prevent remarks from shrinking */
+            width: 200px; /* Increased width to accommodate straight layout */
+            padding-top: 8px; /* Align with table header text */
+        }
+        .remarks-legend p {
+            margin: 0;
+            line-height: 1.2;
+            font-size: 0.7rem; /* Ensure font size is consistent */
+            display: inline-block; /* Make them inline for straight alignment */
+            margin-right: 15px; /* Space between each item */
+        }
+        .remarks-legend p:first-child {
+            display: block; /* Keep "Remarks:" on its own line */
+            margin-bottom: 5px;
+            margin-right: 0;
+        }
+        .remarks-legend p b {
+            font-weight: bold;
+            margin-right: 3px; /* Small gap between bold and italic */
+        }
+        .remarks-legend i {
+            font-style: italic;
+        }
+        /* Styling for the first table */
+        .first-table-container {
+            flex-grow: 1; /* Allow table to take remaining space */
+            width: 580px; /* Fixed width for the first table */
+            flex-shrink: 0;
+        }
+        .first-table-container table {
+            border-collapse: collapse;
+            width: 100%; /* Table fills its container */
+            border: 1px solid black; /* Ensured 1px thickness */
+        }
+        .first-table-container th,
+        .first-table-container td {
+            border: 1px solid black; /* Ensured 1px thickness */
+            padding: 6px; /* Slightly smaller padding */
+            text-align: center;
+            box-sizing: border-box;
+        }
+        .first-table-container th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+            font-size: 0.7rem;
+            line-height: 1.2;
+        }
+
+        /* Specific widths for the first table columns */
+        .first-table-container th:nth-child(1) { width: 180px; } /* Document In */
+        .first-table-container th:nth-child(2) { width: 180px; } /* Document Out */
+        .first-table-container th:nth-child(3) { width: 150px; } /* Remarks */
+        .first-table-container th:nth-child(4) { width: 70px; }  /* C / N.C */
+
+        .first-table-container td {
+            height: 30px; /* Fixed height for rows */
+            font-size: 0.7rem;
+        }
+
+        /* Styling for the inspector information section */
+        .bottom-section {
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        .inspector-info-section {
+            width: 100%;
+            max-width: 600px;
+        }
+        
+        .inspector-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 10px;
+        }
+        
+        .inspector-label {
+            font-size: 0.7rem;
+            font-weight: normal;
+            white-space: nowrap;
+            min-width: 80px;
+        }
+        
+        .inspector-field {
+            flex: 1;
+            border-bottom: 1px solid #000;
+            min-height: 18px;
+            margin-right: 20px;
+        }
+        
+        .inspector-field-small {
+            width: 120px;
+            border-bottom: 1px solid #000;
+            min-height: 18px;
+        }
+
+        /* Additional form styling */
+        .form-section {
+            margin-bottom: 15px;
+        }
+
+        .section-title {
+            font-weight: bold;
+            font-size: 11pt;
+            margin-bottom: 8px;
+            text-decoration: underline;
+        }
+
+        .inline-checkbox {
+            display: inline-flex;
+            align-items: center;
+            margin-right: 20px;
+            font-size: 10pt;
+        }
+
+        .inline-checkbox input[type="checkbox"] {
+            margin-right: 5px;
+            transform: scale(1.1);
+        }
+
+        .date-field {
+            border-bottom: 1px solid #000;
+            min-width: 100px;
+            display: inline-block;
+            padding: 2px 4px;
+            margin: 0 4px;
+            text-align: center;
+        }
+
+        /* Ensure proper spacing for form elements */
+        .form-row.spaced {
+            margin-bottom: 12px;
+        }
+
+        .form-row.compact {
+            margin-bottom: 4px;
+        }
+
+        /* Style for required fields */
+        .required-field {
+            border-bottom: 2px solid #000;
+        }
+
+        /* Style for readonly fields */
+        .readonly-field {
+            background-color: #f5f5f5;
+            border-bottom: 1px solid #666;
+        }
+    </style>
+</head>
+<body>
+    <!-- Data Privacy Act Modal -->
+    <div id="privacyModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="p-8">
+                <!-- Header -->
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-red-600 text-3xl">⚠️</span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">Data Privacy Act Reminder</h2>
+                    <p class="text-lg font-semibold text-red-600">Republic Act No. 10173 - Data Privacy Act of 2012</p>
+                </div>
+
+                <!-- Notice Content -->
+                <div class="space-y-6 text-sm text-gray-700">
+                    <div>
+                        <h3 class="font-semibold text-gray-900 mb-2">📋 Notice:</h3>
+                        <p class="mb-3">This Inspection Request Form will collect the following personal information:</p>
+                        <ul class="list-disc list-inside space-y-1 ml-4">
+                            <li>Contact number and email addresses</li>
+                            <li>Full name and office/department information</li>
+                            <li>Disbursing officer details and sector information</li>
+                            <li>Purchase details, purpose, and financial information</li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3 class="font-semibold text-gray-900 mb-2">🛡️ Your Rights:</h3>
+                        <p>You have the right to be informed, access, rectify, erase, restrict processing, data portability, and object to processing of your personal data.</p>
+                    </div>
+
+                    <div>
+                        <h3 class="font-semibold text-gray-900 mb-2">🎯 Purpose:</h3>
+                        <p>Data collected will be used solely for processing inspection requests and maintaining official records as required by institutional procedures.</p>
+                    </div>
+
+                    <div>
+                        <h3 class="font-semibold text-gray-900 mb-2">💾 Storage:</h3>
+                        <p>Information is stored securely and will be retained according to institutional record-keeping policies.</p>
+                    </div>
+
+                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                        <h3 class="font-semibold text-yellow-800 mb-2">⚠️ Important:</h3>
+                        <p class="text-yellow-700">By proceeding, you consent to the collection and processing of your personal data as described above in accordance with the Data Privacy Act of 2012.</p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4 mt-8">
+                    <button onclick="disagreePrivacy()" 
+                            class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg">
+                        Disagree / Exit
+                    </button>
+                    <button onclick="agreePrivacy()" 
+                            class="flex-1 bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg">
+                        Agree / Continue
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Container -->
+    <div id="navigationContainer" class="hidden min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+        <!-- Header -->
+        <div class="bg-white shadow-lg border-b-4 border-blue-600">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center py-6">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center">
+                            <span class="text-white text-2xl font-bold">🏛️</span>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-900">Inspection Request System</h1>
+                            <p class="text-sm text-gray-600">Choose your inspection type</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm text-gray-500">Welcome</p>
+                        <p class="font-semibold text-gray-900">User Portal</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <!-- Welcome Section -->
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">Request for Inspection</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Select the type of inspection you need. Each option will guide you through the specific requirements and documentation needed.
+                </p>
+            </div>
+
+            <!-- Navigation Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Operations Purchase Card -->
+                <div class="group bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border border-gray-100 overflow-hidden">
+                    <div class="p-8">
+                        <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                            <span class="text-white text-3xl">🛒</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-3">Operations Purchase</h3>
+                        <p class="text-gray-600 mb-6 text-sm leading-relaxed">
+                            Request inspection for operational purchases, supplies, and equipment acquisitions.
+                        </p>
+                        <button onclick="navigateToPage('purchases')" 
+                                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg">
+                            Start Request
+                        </button>
+                    </div>
+                    <div class="h-2 bg-gradient-to-r from-blue-500 to-blue-600"></div>
+                </div>
+
+                <!-- UCSS Purchase Card -->
+                <div class="group bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border border-gray-100 overflow-hidden">
+                    <div class="p-8">
+                        <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                            <span class="text-white text-3xl">💻</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-3">UCSS Purchase</h3>
+                        <p class="text-gray-600 mb-6 text-sm leading-relaxed">
+                            Request inspection for UCSS purchases.
+                        </p>
+                        <button onclick="navigateToPage('ucss')" 
+                                class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg">
+                            Start Request
+                        </button>
+                    </div>
+                    <div class="h-2 bg-gradient-to-r from-green-500 to-green-600"></div>
+                </div>
+
+                <!-- Post Repair Card -->
+                <div class="group bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border border-gray-100 overflow-hidden">
+                    <div class="p-8">
+                        <div class="w-16 h-16 bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                            <span class="text-white text-3xl">🔧</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-3">Post Repair</h3>
+                        <p class="text-gray-600 mb-6 text-sm leading-relaxed">
+                            Post-repair inspection and waste material disposal verification.
+                        </p>
+                        <button onclick="navigateToPage('postRepair')" 
+                                class="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg">
+                            Start Request
+                        </button>
+                    </div>
+                    <div class="h-2 bg-gradient-to-r from-purple-500 to-purple-600"></div>
+                </div>
+
+                <!-- Janitorial Services Card -->
+                <div class="group bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border border-gray-100 overflow-hidden">
+                    <div class="p-8">
+                        <div class="w-16 h-16 bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                            <span class="text-white text-3xl">🧹</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-3">Janitorial Services</h3>
+                        <p class="text-gray-600 mb-6 text-sm leading-relaxed">
+                            Cleaning services, maintenance supplies, and janitorial equipment inspection.
+                        </p>
+                        <button onclick="navigateToPage('janitorial')" 
+                                class="w-full bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg">
+                            Start Request
+                        </button>
+                    </div>
+                    <div class="h-2 bg-gradient-to-r from-orange-500 to-orange-600"></div>
+                </div>
+            </div>
+
+            <!-- Additional Information -->
+            <div class="mt-16 bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
+                <div class="text-center mb-8">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">📋 How It Works</h3>
+                    <p class="text-gray-600 max-w-2xl mx-auto">
+                        Our streamlined process ensures your inspection requests are handled efficiently and professionally.
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-blue-600 text-xl font-bold">1</span>
+                        </div>
+                        <h4 class="font-semibold text-gray-900 mb-2">Select Type</h4>
+                        <p class="text-gray-600 text-sm">Choose the appropriate inspection category for your needs.</p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-green-600 text-xl font-bold">2</span>
+                        </div>
+                        <h4 class="font-semibold text-gray-900 mb-2">Fill Details</h4>
+                        <p class="text-gray-600 text-sm">Complete the required information and documentation.</p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-purple-600 text-xl font-bold">3</span>
+                        </div>
+                        <h4 class="font-semibold text-gray-900 mb-2">Submit & Track</h4>
+                        <p class="text-gray-600 text-sm">Submit your request and track its progress through completion.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="mt-12 text-center">
+                <p class="text-gray-500 text-sm">
+                    Need help? Contact our support team for assistance with your inspection requests.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Forms Container -->
+    <div id="viewFormsContainer" class="hidden min-h-screen bg-gray-50 py-8">
+        <!-- View forms content will be dynamically inserted here -->
+    </div>
+
+    <!-- Form Container (Hidden by default) -->
+    <div id="formContainer" class="hidden min-h-screen bg-gray-50 py-8">
+        <!-- Form content will be dynamically inserted here -->
+    </div>
+
+    <!-- Format Display Container (Hidden by default) -->
+    <div id="formatDisplayContainer" class="hidden format-display-container">
+        <!-- Formatted forms will be displayed here -->
+    </div>
+
+    <script>
+        let currentFormData = {};
+        let currentUserId = null;
+
+        // Initialize user session
+        function initializeUser() {
+            currentUserId = localStorage.getItem('currentUserId');
+            if (!currentUserId) {
+                currentUserId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('currentUserId', currentUserId);
+            }
+        }
+
+        // Call initialize user on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeUser();
+            checkPrivacyConsent();
+        });
+
+        function navigateToPage(pageType) {
+            document.getElementById('navigationContainer').classList.add('hidden');
+            
+            if (pageType === 'viewForms') {
+                document.getElementById('viewFormsContainer').classList.remove('hidden');
+                loadViewForms();
+            } else {
+                document.getElementById('formContainer').classList.remove('hidden');
+                loadForm(pageType);
+            }
+        }
+
+        function goBack() {
+            document.getElementById('formContainer').classList.add('hidden');
+            document.getElementById('formatDisplayContainer').classList.add('hidden');
+            document.getElementById('viewFormsContainer').classList.add('hidden');
+            document.getElementById('navigationContainer').classList.remove('hidden');
+        }
+
+        function loadViewForms() {
+            const viewFormsContainer = document.getElementById('viewFormsContainer');
+            const userRequests = JSON.parse(localStorage.getItem('currentUserRequests') || '[]');
+            
+            viewFormsContainer.innerHTML = `
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <!-- Header -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-indigo-600 rounded-lg flex items-center justify-center">
+                                    <span class="text-white text-2xl">📋</span>
+                                </div>
+                                <div>
+                                    <h1 class="text-2xl font-bold text-gray-900">My Inspection Forms</h1>
+                                    <p class="text-gray-600">View and manage your submitted inspection requests</p>
+                                </div>
+                            </div>
+                            <button onclick="goBack()" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors">
+                                ← Back to Menu
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Forms List -->
+                    <div class="bg-white rounded-lg shadow-lg">
+                        ${userRequests.length === 0 ? `
+                            <div class="p-12 text-center">
+                                <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                                    <span class="text-gray-400 text-4xl">📄</span>
+                                </div>
+                                <h3 class="text-xl font-semibold text-gray-900 mb-2">No Forms Yet</h3>
+                                <p class="text-gray-600 mb-6">You haven't submitted any inspection requests yet.</p>
+                                <button onclick="goBack()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg transition-colors">
+                                    Create Your First Request
+                                </button>
+                            </div>
+                        ` : `
+                            <div class="p-6">
+                                <div class="flex items-center justify-between mb-6">
+                                    <h2 class="text-lg font-semibold text-gray-900">
+                                        Your Inspection Requests (${userRequests.length})
+                                    </h2>
+                                    <div class="flex space-x-2">
+                                        <button onclick="exportAllForms()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors text-sm">
+                                            📥 Export All
+                                        </button>
+                                        <button onclick="clearAllForms()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors text-sm">
+                                            🗑️ Clear All
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="space-y-4">
+                                    ${userRequests.map((request, index) => createFormCard(request, index)).join('')}
+                                </div>
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        function createFormCard(request, index) {
+            const typeConfig = getTypeConfig(request.purchaseType);
+            const formattedDate = new Date(request.timestamp).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            return `
+                <div class="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-start space-x-4 flex-1">
+                            <div class="w-12 h-12 ${typeConfig.colorClass} rounded-lg flex items-center justify-center flex-shrink-0">
+                                <span class="text-white text-xl">${typeConfig.icon}</span>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center space-x-3 mb-2">
+                                    <h3 class="text-lg font-semibold text-gray-900">${typeConfig.title}</h3>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                        ${request.controlNumber}
+                                    </span>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-600 mb-3">
+                                    <div>
+                                        <span class="font-medium">Requested by:</span> ${request.requestedBy}
+                                    </div>
+                                    <div>
+                                        <span class="font-medium">Department:</span> ${request.officeDepartment}
+                                    </div>
+                                    <div>
+                                        <span class="font-medium">Amount:</span> ₱${parseFloat(request.totalAmount || 0).toLocaleString('en-US', {minimumFractionDigits: 2})}
+                                    </div>
+                                    <div>
+                                        <span class="font-medium">Submitted:</span> ${formattedDate}
+                                    </div>
+                                </div>
+                                <div class="text-sm text-gray-600">
+                                    <span class="font-medium">Purpose:</span> 
+                                    <span class="line-clamp-2">${request.purpose}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col space-y-2 ml-4">
+                            <button onclick="viewForm(${index})" 
+                                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors text-sm whitespace-nowrap">
+                                👁️ View
+                            </button>
+                            <button onclick="printForm(${index})" 
+                                    class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors text-sm whitespace-nowrap">
+                                🖨️ Print
+                            </button>
+                            <button onclick="deleteForm(${index})" 
+                                    class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors text-sm whitespace-nowrap">
+                                🗑️ Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getTypeConfig(purchaseType) {
+            const configs = {
+                purchases: {
+                    title: 'Operations Purchase',
+                    icon: '🛒',
+                    colorClass: 'bg-blue-600'
+                },
+                ucss: {
+                    title: 'UCSS Purchase',
+                    icon: '💻',
+                    colorClass: 'bg-green-600'
+                },
+                postRepair: {
+                    title: 'Post Repair',
+                    icon: '🔧',
+                    colorClass: 'bg-purple-600'
+                },
+                janitorial: {
+                    title: 'Janitorial Services',
+                    icon: '🧹',
+                    colorClass: 'bg-orange-600'
+                }
+            };
+            return configs[purchaseType] || configs.purchases;
+        }
+
+        function viewForm(index) {
+            const userRequests = JSON.parse(localStorage.getItem('currentUserRequests') || '[]');
+            const request = userRequests[index];
+            
+            if (request) {
+                currentFormData = request;
+                document.getElementById('viewFormsContainer').classList.add('hidden');
+                showFormatDisplay(request);
+            }
+        }
+
+        function printForm(index) {
+            const userRequests = JSON.parse(localStorage.getItem('currentUserRequests') || '[]');
+            const request = userRequests[index];
+            
+            if (request) {
+                currentFormData = request;
+                document.getElementById('viewFormsContainer').classList.add('hidden');
+                showFormatDisplay(request);
+                
+                // Auto-trigger print after a short delay
+                setTimeout(() => {
+                    const printButton = document.getElementById('printNowBtn');
+                    if (printButton) {
+                        printButton.click();
+                    }
+                }, 500);
+            }
+        }
+
+        function deleteForm(index) {
+            if (confirm('Are you sure you want to delete this inspection request? This action cannot be undone.')) {
+                let userRequests = JSON.parse(localStorage.getItem('currentUserRequests') || '[]');
+                let allRequests = JSON.parse(localStorage.getItem('inspectionRequests') || '[]');
+                
+                const requestToDelete = userRequests[index];
+                
+                // Remove from user requests
+                userRequests.splice(index, 1);
+                localStorage.setItem('currentUserRequests', JSON.stringify(userRequests));
+                
+                // Remove from all requests
+                const allRequestIndex = allRequests.findIndex(req => req.id === requestToDelete.id);
+                if (allRequestIndex !== -1) {
+                    allRequests.splice(allRequestIndex, 1);
+                    localStorage.setItem('inspectionRequests', JSON.stringify(allRequests));
+                }
+                
+                // Reload the view
+                loadViewForms();
+            }
+        }
+
+        function exportAllForms() {
+            const userRequests = JSON.parse(localStorage.getItem('currentUserRequests') || '[]');
+            
+            if (userRequests.length === 0) {
+                alert('No forms to export.');
+                return;
+            }
+            
+            const dataStr = JSON.stringify(userRequests, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `inspection_requests_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+        }
+
+        function clearAllForms() {
+            if (confirm('Are you sure you want to delete ALL your inspection requests? This action cannot be undone.')) {
+                if (confirm('This will permanently delete all your forms. Are you absolutely sure?')) {
+                    localStorage.removeItem('currentUserRequests');
+                    
+                    // Also remove from general storage
+                    let allRequests = JSON.parse(localStorage.getItem('inspectionRequests') || '[]');
+                    allRequests = allRequests.filter(req => req.userId !== currentUserId);
+                    localStorage.setItem('inspectionRequests', JSON.stringify(allRequests));
+                    
+                    loadViewForms();
+                }
+            }
+        }
+
+        function loadForm(formType) {
+            const formContainer = document.getElementById('formContainer');
+            
+            // Common form structure with dynamic content based on type
+            const formConfig = getFormConfig(formType);
+            
+            formContainer.innerHTML = `
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <!-- Header -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 ${formConfig.colorClass} rounded-lg flex items-center justify-center">
+                                    <span class="text-white text-2xl">${formConfig.icon}</span>
+                                </div>
+                                <div>
+                                    <h1 class="text-2xl font-bold text-gray-900">${formConfig.title}</h1>
+                                    <p class="text-gray-600">${formConfig.description}</p>
+                                </div>
+                            </div>
+                            <button onclick="goBack()" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors">
+                                ← Back to Menu
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Form -->
+                    <div class="bg-white rounded-lg shadow-lg p-8">
+                        <form id="inspectionForm" onsubmit="handleFormSubmit(event, '${formType}')">
+                            <!-- Personal Information Section -->
+                            <div class="mb-8">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4 border-b border-gray-200 pb-2">
+                                    👤 Personal Information
+                                </h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Requested By *</label>
+                                        <input type="text" name="requestedBy" required 
+                                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Contact Number *</label>
+                                        <input type="tel" name="contactNumber" required 
+                                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Institutional Email *</label>
+                                        <input type="email" name="institutionalEmail" required 
+                                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Office/Department *</label>
+                                        <input type="text" name="officeDepartment" required 
+                                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Disbursing Officer *</label>
+                                        <input type="text" name="disbursingOfficer" required 
+                                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Sector *</label>
+                                        <select name="sector" required 
+                                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                            <option value="">Select Sector</option>
+                                            <option value="OP">OP</option>
+                                            <option value="OVPC">OVPC</option>
+                                            <option value="OVPRED">OVPRED</option>
+                                            <option value="OPVA">OPVA</option>
+                                            <option value="OVPAA">OVPAA</option>
+                                            <option value="VPSS">VPSS</option>
+                                            <option value="OEVP">OEVP</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            ${formConfig.specificFields}
+
+                            <!-- Purpose and Particulars Section -->
+                            <div class="mb-8">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4 border-b border-gray-200 pb-2">
+                                    📝 Details
+                                </h3>
+                                <div class="space-y-6">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Purpose *</label>
+                                        <textarea name="purpose" required rows="3" 
+                                                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                                  placeholder="Describe the purpose of this inspection request..."></textarea>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Particulars *</label>
+                                        <textarea name="particulars" required rows="4" 
+                                                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                                  placeholder="Provide detailed information about items, services, or materials to be inspected..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Documentary Requirements Section -->
+                            <div class="mb-8">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4 border-b border-gray-200 pb-2">
+                                    📄 Documentary Requirements
+                                </h3>
+                                <div class="space-y-3">
+                                    ${formConfig.documentaryRequirements}
+                                </div>
+                                <div id="othersTextContainer" class="mt-4 hidden">
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Please specify:</label>
+                                    <input type="text" name="othersText" 
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                           placeholder="Please specify other requirements...">
+                                </div>
+                            </div>
+
+                            <!-- Amount Section -->
+                            <div class="mb-8">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4 border-b border-gray-200 pb-2">
+                                    💰 Amount Information
+                                </h3>
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Total Amount (₱) *</label>
+                                    <input type="number" name="totalAmount" required step="0.01" min="0" 
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                           placeholder="0.00">
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="flex justify-end space-x-4">
+                                <button type="button" onclick="goBack()" 
+                                        class="px-6 py-3 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition-colors">
+                                    Cancel
+                                </button>
+                                <button type="submit" 
+                                        class="px-6 py-3 ${formConfig.colorClass} text-white rounded-md hover:opacity-90 transition-opacity">
+                                    Submit Request
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+
+            // Add event listener for documentary requirements
+            const docReqCheckboxes = document.querySelectorAll('input[name="documentaryRequirement"]');
+            docReqCheckboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const othersContainer = document.getElementById('othersTextContainer');
+                    const othersCheckbox = document.querySelector('input[name="documentaryRequirement"][value="others"]');
+                    
+                    if (othersCheckbox && othersCheckbox.checked) {
+                        othersContainer.classList.remove('hidden');
+                        document.querySelector('input[name="othersText"]').required = true;
+                    } else {
+                        othersContainer.classList.add('hidden');
+                        document.querySelector('input[name="othersText"]').required = false;
+                    }
+                });
+            });
+        }
+
+        function getFormConfig(formType) {
+            const configs = {
+                purchases: {
+                    title: 'Operations Purchase Inspection',
+                    description: 'Request inspection for operational purchases and supplies',
+                    icon: '🛒',
+                    colorClass: 'bg-blue-600',
+                    specificFields: `
+                        <!-- Category Section -->
+                        <div class="mb-8">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4 border-b border-gray-200 pb-2">
+                                📦 Category
+                            </h3>
+                            <div class="space-y-3">
+                                <label class="flex items-center">
+                                    <input type="radio" name="category" value="Supplies and Materials" required class="mr-3">
+                                    <span class="text-sm text-gray-700">Supplies and Materials</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="radio" name="category" value="Equipment" required class="mr-3">
+                                    <span class="text-sm text-gray-700">Equipment</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="radio" name="category" value="Others" required class="mr-3">
+                                    <span class="text-sm text-gray-700">Others</span>
+                                </label>
+                            </div>
+                            <div id="categoryOthersContainer" class="mt-4 hidden">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Please specify:</label>
+                                <input type="text" name="categoryOthersText" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                       placeholder="Please specify category...">
+                            </div>
+                        </div>
+                    `,
+                    documentaryRequirements: `
+                        <label class="flex items-center">
+                            <input type="checkbox" name="documentaryRequirement" value="salesInvoice" class="mr-3">
+                            <span class="text-sm text-gray-700">Sales Invoice/Official Receipt</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="documentaryRequirement" value="approvedPurchase" class="mr-3">
+                            <span class="text-sm text-gray-700">Approved Purchase Request</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="documentaryRequirement" value="specialOrder" class="mr-3">
+                            <span class="text-sm text-gray-700">Special Order/Line Item Budget</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="documentaryRequirement" value="others" class="mr-3">
+                            <span class="text-sm text-gray-700">Others</span>
+                        </label>
+                    `
+                },
+
+                postRepair: {
+                    title: 'Post Repair Inspection',
+                    description: 'Post-repair inspection and waste material disposal',
+                    icon: '🔧',
+                    colorClass: 'bg-purple-600',
+                    specificFields: `
+                        <!-- Category Section -->
+                        <div class="mb-8">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4 border-b border-gray-200 pb-2">
+                                🔧 Repair Category
+                            </h3>
+                            <div class="space-y-3">
+                                <label class="flex items-center">
+                                    <input type="radio" name="category" value="Equipment Repair" required class="mr-3">
+                                    <span class="text-sm text-gray-700">Equipment Repair</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="radio" name="category" value="Infrastructure Repair" required class="mr-3">
+                                    <span class="text-sm text-gray-700">Infrastructure Repair</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="radio" name="category" value="Waste Material Disposal" required class="mr-3">
+                                    <span class="text-sm text-gray-700">Waste Material Disposal</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="radio" name="category" value="Others" required class="mr-3">
+                                    <span class="text-sm text-gray-700">Others</span>
+                                </label>
+                            </div>
+                            <div id="categoryOthersContainer" class="mt-4 hidden">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Please specify:</label>
+                                <input type="text" name="categoryOthersText" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                       placeholder="Please specify category...">
+                            </div>
+                        </div>
+                    `,
+                    documentaryRequirements: `
+                        <label class="flex items-center">
+                            <input type="checkbox" name="documentaryRequirement" value="proofSurrender" class="mr-3">
+                            <span class="text-sm text-gray-700">Proof or Surrender Waste</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="documentaryRequirement" value="others" class="mr-3">
+                            <span class="text-sm text-gray-700">Others</span>
+                        </label>
+                    `
+                },
+                janitorial: {
+                    title: 'Janitorial Services Inspection',
+                    description: 'Cleaning services and janitorial supplies inspection',
+                    icon: '🧹',
+                    colorClass: 'bg-orange-600',
+                    specificFields: `
+                        <!-- Category Section -->
+                        <div class="mb-8">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4 border-b border-gray-200 pb-2">
+                                🧹 Service Category
+                            </h3>
+                            <div class="space-y-3">
+                                <label class="flex items-center">
+                                    <input type="radio" name="category" value="Cleaning Supplies" required class="mr-3">
+                                    <span class="text-sm text-gray-700">Cleaning Supplies</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="radio" name="category" value="Janitorial Equipment" required class="mr-3">
+                                    <span class="text-sm text-gray-700">Janitorial Equipment</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="radio" name="category" value="Maintenance Services" required class="mr-3">
+                                    <span class="text-sm text-gray-700">Maintenance Services</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="radio" name="category" value="Others" required class="mr-3">
+                                    <span class="text-sm text-gray-700">Others</span>
+                                </label>
+                            </div>
+                            <div id="categoryOthersContainer" class="mt-4 hidden">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Please specify:</label>
+                                <input type="text" name="categoryOthersText" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                                       placeholder="Please specify category...">
+                            </div>
+                        </div>
+                    `,
+                    documentaryRequirements: `
+                        <label class="flex items-center">
+                            <input type="checkbox" name="documentaryRequirement" value="salesInvoice" class="mr-3">
+                            <span class="text-sm text-gray-700">Sales Invoice/Official Receipt</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="documentaryRequirement" value="approvedPurchase" class="mr-3">
+                            <span class="text-sm text-gray-700">Approved Purchase Request</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="documentaryRequirement" value="specialOrder" class="mr-3">
+                            <span class="text-sm text-gray-700">Special Order/Line Item Budget</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="documentaryRequirement" value="others" class="mr-3">
+                            <span class="text-sm text-gray-700">Others</span>
+                        </label>
+                    `
+                },
+                ucss: {
+                    title: 'UCSS Purchase Inspection',
+                    description: 'Request inspection for UCSS purchases.',
+                    icon: '💻',
+                    colorClass: 'bg-green-600',
+                    specificFields: `
+                        <!-- Category Section -->
+                        <div class="mb-8">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4 border-b border-gray-200 pb-2">
+                                💻 Category
+                            </h3>
+                            <div class="space-y-3">
+                                <label class="flex items-center">
+                                    <input type="radio" name="category" value="Food" required class="mr-3">
+                                    <span class="text-sm text-gray-700">Food</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="radio" name="category" value="Others" required class="mr-3">
+                                    <span class="text-sm text-gray-700">Others</span>
+                                </label>
+                            </div>
+                            <div id="categoryOthersContainer" class="mt-4 hidden">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Please specify:</label>
+                                <input type="text" name="categoryOthersText" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                       placeholder="Please specify category...">
+                            </div>
+                        </div>
+                    `,
+                    documentaryRequirements: `
+                        <label class="flex items-center">
+                            <input type="checkbox" name="documentaryRequirement" value="salesInvoice" class="mr-3">
+                            <span class="text-sm text-gray-700">Sales Invoice/Official Receipt</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="documentaryRequirement" value="approvedPurchase" class="mr-3">
+                            <span class="text-sm text-gray-700">Approved Purchase Request</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="documentaryRequirement" value="specialOrder" class="mr-3">
+                            <span class="text-sm text-gray-700">Special Order/Line Item Budget</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="documentaryRequirement" value="others" class="mr-3">
+                            <span class="text-sm text-gray-700">Others</span>
+                        </label>
+                    `
+                }
+            };
+
+            return configs[formType];
+        }
+
+        function handleFormSubmit(event, formType) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const data = {};
+            
+            // Convert FormData to regular object, handling multiple values for checkboxes
+            for (let [key, value] of formData.entries()) {
+                if (key === 'documentaryRequirement') {
+                    if (!data[key]) {
+                        data[key] = [];
+                    }
+                    data[key].push(value);
+                } else {
+                    data[key] = value;
+                }
+            }
+            
+            // Add metadata
+            data.purchaseType = formType;
+            data.timestamp = new Date().toLocaleString();
+            data.userId = currentUserId;
+            data.id = Date.now(); // Simple ID generation
+            data.controlNumber = generateControlNumber();
+            
+            // Store the data
+            currentFormData = data;
+            
+            // Save to localStorage
+            saveFormData(data);
+            
+            // Show success message and redirect to format display
+            alert('Form submitted successfully! Redirecting to format display...');
+            showFormatDisplay(data);
+        }
+
+        function generateControlNumber() {
+            const date = new Date();
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+            
+            return `${year}${month}${day}-${random}`;
+        }
+
+        function saveFormData(data) {
+            // Save to general storage
+            let allRequests = JSON.parse(localStorage.getItem('inspectionRequests') || '[]');
+            allRequests.push(data);
+            localStorage.setItem('inspectionRequests', JSON.stringify(allRequests));
+            
+            // Save to user-specific storage
+            let userRequests = JSON.parse(localStorage.getItem('currentUserRequests') || '[]');
+            userRequests.push(data);
+            localStorage.setItem('currentUserRequests', JSON.stringify(userRequests));
+        }
+
+        function showFormatDisplay(data) {
+            document.getElementById('formContainer').classList.add('hidden');
+            document.getElementById('viewFormsContainer').classList.add('hidden');
+            document.getElementById('formatDisplayContainer').classList.remove('hidden');
+            
+            // Generate the formatted display
+            generateFormattedDisplay(data);
+        }
+
+        function generateFormattedDisplay(entry) {
+            const container = document.getElementById('formatDisplayContainer');
+            
+            // Create the form pages wrapper
+            const formPagesWrapper = document.createElement('div');
+            formPagesWrapper.className = 'form-pages-wrapper';
+            
+            // Generate both IMO Copy and Second Copy
+            for (let i = 1; i <= 2; i++) {
+                const copyLabel = i === 1 ? 'IMO COPY' : 'SECOND COPY';
+                const formContainer = createFormContainer(entry, i, copyLabel);
+                formPagesWrapper.appendChild(formContainer);
+            }
+            
+            container.innerHTML = '';
+            container.appendChild(formPagesWrapper);
+            
+            // Add navigation buttons
+            addNavigationButtons();
+        }
+
+        function createFormContainer(entry, formNumber, copyLabel) {
+            const formContainer = document.createElement('div');
+            formContainer.className = 'form-container';
+            
+            const copyClass = formNumber === 1 ? 'imo-copy' : 'second-copy';
+            
+            formContainer.innerHTML = `
+                <span class="copy-label ${copyClass}">${copyLabel}</span>
+                
+                <!-- Header Section -->
+                <div class="header-section">
+                    <img src="https://www.pup.edu.ph/resources/images/logo200.png" alt="PUP Logo" class="logo" onerror="this.src='https://placehold.co/70x70/FFFFFF/000000?text=LOGO';">
+                    <div class="header-text">
+                        <p>Republic of the Philippines</p>
+                        <p>Polytechnic University of the Philippines</p>
+                        <p>OFFICE OF EXECUTIVE VICE PRESIDENT</p>
+                        <p>Inspection Management Office</p>
+                    </div>
+                    <div class="control-info">
+                        <p>PUP-RIOS-2-IMAO-003</p>
+                        <p>Effectivity Date: June 18, 2025</p>
+                        <p>Rev 1</p>
+                        <div style="display: flex; align-items: center; gap: 8px; justify-content: flex-end;">
+                            <span style="font-weight: bold;">Control No:</span>
+                            <div class="control-no-line" id="controlNumber${formNumber}" style="min-width: 120px; text-align: center;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-title">Request Form for Inspection of:</div>
+
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="operationsPurchase${formNumber}">
+                        <label for="operationsPurchase${formNumber}">Operations Purchase (Cash Advance, Internal Funded, External Funded)</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="postRepair${formNumber}">
+                        <label for="postRepair${formNumber}">Post-Repair/Waste Material</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="ucssPurchase${formNumber}">
+                        <label for="ucssPurchase${formNumber}">UCSS Purchases</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="janitorialServices${formNumber}">
+                        <label for="janitorialServices${formNumber}">Janitorial Services</label>
+                    </div>
+                </div>
+
+                <div class="section-divider"></div>
+
+                <div class="input-row">
+                    <span class="input-label">Date and Time Requested:</span>
+                    <div class="input-field" id="dateTimeRequested${formNumber}"></div>
+                    <span class="input-label ml-10">Requested by:</span>
+                    <div class="input-field" id="requestedBy${formNumber}"></div>
+                </div>
+                <div class="input-row">
+                    <span class="input-label">Office/Department:</span>
+                    <div class="input-field" id="officeDepartment${formNumber}"></div>
+                    <span class="input-label ml-10">Name of Disbursing Officer:</span>
+                    <div class="input-field" id="disbursingOfficer${formNumber}"></div>
+                </div>
+                <div class="input-row">
+                    <span class="input-label">Purpose:</span>
+                    <div class="input-field" id="purposeField${formNumber}"></div>
+                    <span class="input-label ml-10">Particulars:</span>
+                    <div class="input-field" id="particularsField${formNumber}"></div>
+                </div>
+
+
+
+                <div class="documentary-requirements">
+                    <div class="documentary-requirements-title">Documentary Requirements: ( &#10003; or NA) <span>***** To be filled-out by Inspectors *****</span></div>
+                    <div class="documentary-requirements-grid">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="salesInvoice${formNumber}">
+                            <label for="salesInvoice${formNumber}">Sales Invoice/Official Receipt</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="specialOrder${formNumber}">
+                            <label for="specialOrder${formNumber}">Special Order / Line-item budget</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="approvedPurchase${formNumber}">
+                            <label for="approvedPurchase${formNumber}">Approved Purchase Request</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="requestPostRepair${formNumber}">
+                            <label for="requestPostRepair${formNumber}">Request for Post-Repair and Inspection</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="proofSurrendered${formNumber}">
+                            <label for="proofSurrendered${formNumber}">Proof of surrendered waste materials</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="inventoryCustodian${formNumber}">
+                            <label for="inventoryCustodian${formNumber}">Inventory Custodian Slip</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="propertyAcknowledge${formNumber}">
+                            <label for="propertyAcknowledge${formNumber}">Property Acknowledge Receipt</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="cnas${formNumber}">
+                            <label for="cnas${formNumber}">CNAS</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="others${formNumber}">
+                            <label for="others${formNumber}">Others:</label>
+                            <div class="input-field flex-grow"></div>
+                        </div>
+                    </div>
+                </div>
+
+
+
+
+
+                <!-- New structure for remarks and tables -->
+                <div class="main-content-wrapper">
+                    <div class="top-section">
+                        <div class="remarks-legend">
+                            <p>Remarks:</p>
+                            <p><b>C –</b> <i>Complied</i></p>
+                            <p><b>N.C –</b> <i>Not Complied</i></p>
+                        </div>
+
+                        <div class="first-table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Document In<br>Date and Time</th>
+                                        <th>Document Out<br>Date and Time</th>
+                                        <th>Remarks</th>
+                                        <th>C / N.C</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>&nbsp;</td>
+                                        <td>&nbsp;</td>
+                                        <td>&nbsp;</td>
+                                        <td>&nbsp;</td>
+                                    </tr>
+                                    <tr>
+                                        <td>&nbsp;</td>
+                                        <td>&nbsp;</td>
+                                        <td>&nbsp;</td>
+                                        <td>&nbsp;</td>
+                                    </tr>
+                                    <tr>
+                                        <td>&nbsp;</td>
+                                        <td>&nbsp;</td>
+                                        <td>&nbsp;</td>
+                                        <td>&nbsp;</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            `;
+            
+            return formContainer;
+        }
+
+        function addNavigationButtons() {
+            // Remove existing buttons if any
+            const existingBackButton = document.getElementById('backBtn');
+            const existingPrintButton = document.getElementById('printNowBtn');
+            if (existingBackButton) existingBackButton.remove();
+            if (existingPrintButton) existingPrintButton.remove();
+            
+            // Create back button
+            const backButton = document.createElement('button');
+            backButton.id = 'backBtn';
+            backButton.innerHTML = '← Back';
+            backButton.className = 'fixed top-4 left-4 bg-gray-500 bg-opacity-10 hover:bg-opacity-25 text-gray-600 hover:text-gray-700 font-bold py-2 px-4 rounded-full transition-all duration-300 shadow-sm z-50 no-print backdrop-blur-md border border-gray-200 border-opacity-20';
+            backButton.onclick = function() {
+                document.getElementById('formatDisplayContainer').classList.add('hidden');
+                document.getElementById('navigationContainer').classList.remove('hidden');
+            };
+            
+            // Create print button
+            const printButton = document.createElement('button');
+            printButton.id = 'printNowBtn';
+            printButton.innerHTML = 'Print Now';
+            printButton.className = 'fixed top-16 right-4 bg-green-500 bg-opacity-10 hover:bg-opacity-25 text-green-600 hover:text-green-700 font-bold py-2 px-2 rounded-full transition-all duration-300 shadow-sm z-50 no-print backdrop-blur-md border border-green-200 border-opacity-20';
+            printButton.style.fontSize = '16px';
+            printButton.style.width = 'auto';
+            printButton.style.height = '40px';
+            printButton.style.paddingLeft = '12px';
+            printButton.style.paddingRight = '12px';
+            printButton.style.display = 'flex';
+            printButton.style.alignItems = 'center';
+            printButton.style.justifyContent = 'center';
+            printButton.title = 'Print Forms';
+            printButton.onclick = function() {
+                // Hide buttons temporarily for printing
+                backButton.style.display = 'none';
+                this.style.display = 'none';
+                
+                setTimeout(() => {
+                    window.print();
+                    
+                    // Restore buttons after printing
+                    backButton.style.display = 'block';
+                    this.style.display = 'block';
+                }, 100);
+            };
+            
+            document.body.appendChild(backButton);
+            document.body.appendChild(printButton);
+        }
+
+        function fillFormData(entry, formNumber) {
+            // Fill control number with both textContent and data attribute for print
+            const controlLines = document.querySelectorAll(`#formatDisplayContainer .form-container:nth-child(${formNumber}) .control-no-line`);
+            controlLines.forEach(line => {
+                const controlNumber = entry.controlNumber || '';
+                line.textContent = controlNumber;
+                line.setAttribute('data-text', controlNumber);
+                line.setAttribute('data-print-text', controlNumber);
+                line.innerHTML = `<span style="color: #000 !important; font-weight: bold !important; background: transparent !important;">${controlNumber}</span>`;
+                line.style.color = '#000';
+                line.style.fontWeight = 'bold';
+                line.style.background = 'transparent';
+                line.style.webkitPrintColorAdjust = 'exact';
+                line.style.printColorAdjust = 'exact';
+            });
+
+            // Fill purchase type checkboxes
+            if (entry.purchaseType === 'purchases') {
+                document.getElementById(`operationsPurchase${formNumber}`).checked = true;
+            } else if (entry.purchaseType === 'ucss') {
+                document.getElementById(`ucssPurchase${formNumber}`).checked = true;
+            } else if (entry.purchaseType === 'postRepair') {
+                document.getElementById(`postRepair${formNumber}`).checked = true;
+            } else if (entry.purchaseType === 'janitorial') {
+                document.getElementById(`janitorialServices${formNumber}`).checked = true;
+            }
+
+            // Fill date and time requested
+            const dateTimeElement = document.getElementById(`dateTimeRequested${formNumber}`);
+            if (dateTimeElement) {
+                dateTimeElement.textContent = entry.timestamp || new Date().toLocaleString();
+            }
+
+            // Fill text fields
+            const fieldMappings = {
+                'requestedBy': `requestedBy${formNumber}`,
+                'officeDepartment': `officeDepartment${formNumber}`,
+                'disbursingOfficer': `disbursingOfficer${formNumber}`,
+                'purpose': `purposeField${formNumber}`,
+                'particulars': `particularsField${formNumber}`
+            };
+            
+            Object.entries(fieldMappings).forEach(([entryField, elementId]) => {
+                const element = document.getElementById(elementId);
+                if (element && entry[entryField]) {
+                    element.textContent = entry[entryField];
+                }
+            });
+
+            // Fill purpose and particulars in textarea elements (if they exist)
+            const purposeElement = document.getElementById(`purpose${formNumber}`);
+            if (purposeElement && entry.purpose) {
+                purposeElement.value = entry.purpose;
+            }
+
+            const particularsElement = document.getElementById(`particulars${formNumber}`);
+            if (particularsElement && entry.particulars) {
+                particularsElement.value = entry.particulars;
+            }
+
+            // Fill total amount
+            const totalAmountElement = document.getElementById(`totalAmount${formNumber}`);
+            if (totalAmountElement && entry.totalAmount) {
+                totalAmountElement.textContent = `₱${parseFloat(entry.totalAmount).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            }
+        }
+
+        // Add event listeners for category selection
+        document.addEventListener('change', function(e) {
+            if (e.target.name === 'category') {
+                const categoryOthersContainer = document.getElementById('categoryOthersContainer');
+                if (e.target.value === 'Others') {
+                    categoryOthersContainer.classList.remove('hidden');
+                    document.querySelector('input[name="categoryOthersText"]').required = true;
+                } else {
+                    categoryOthersContainer.classList.add('hidden');
+                    document.querySelector('input[name="categoryOthersText"]').required = false;
+                }
+            }
+        });
+
+        // Fill form data after DOM is created
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if we have form data to display
+            if (currentFormData && Object.keys(currentFormData).length > 0) {
+                setTimeout(() => {
+                    fillFormData(currentFormData, 1);
+                    fillFormData(currentFormData, 2);
+                }, 100);
+            }
+        });
+
+        // Privacy consent functions
+        function disagreePrivacy() {
+            alert('You have chosen not to proceed. The application will now close.');
+            // In a real application, this would redirect to a different page or close the window
+            window.location.href = 'about:blank';
+        }
+
+        function agreePrivacy() {
+            // Hide privacy modal and show navigation
+            document.getElementById('privacyModal').classList.add('hidden');
+            document.getElementById('navigationContainer').classList.remove('hidden');
+            
+            // Store consent in localStorage
+            localStorage.setItem('privacyConsent', JSON.stringify({
+                agreed: true,
+                timestamp: new Date().toISOString(),
+                userId: currentUserId
+            }));
+        }
+
+        // Check privacy consent on page load
+        function checkPrivacyConsent() {
+            const consent = localStorage.getItem('privacyConsent');
+            if (consent) {
+                const consentData = JSON.parse(consent);
+                // Check if consent is still valid (e.g., within 30 days)
+                const consentDate = new Date(consentData.timestamp);
+                const now = new Date();
+                const daysDiff = (now - consentDate) / (1000 * 60 * 60 * 24);
+                
+                if (consentData.agreed && daysDiff < 30) {
+                    // Consent is valid, show navigation directly
+                    document.getElementById('privacyModal').classList.add('hidden');
+                    document.getElementById('navigationContainer').classList.remove('hidden');
+                    return;
+                }
+            }
+            
+            // No valid consent, show privacy modal
+            document.getElementById('privacyModal').classList.remove('hidden');
+            document.getElementById('navigationContainer').classList.add('hidden');
+        }
+
+        // Observer to fill data when format display is shown
+        const observer = new MutationObserver(function(mutations) {
+            mutations.forEach(function(mutation) {
+                if (mutation.type === 'childList') {
+                    const formatContainer = document.getElementById('formatDisplayContainer');
+                    if (formatContainer && !formatContainer.classList.contains('hidden')) {
+                        if (currentFormData && Object.keys(currentFormData).length > 0) {
+                            setTimeout(() => {
+                                fillFormData(currentFormData, 1);
+                                fillFormData(currentFormData, 2);
+                            }, 100);
+                        }
+                    }
+                }
+            });
+        });
+
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9731ec5a82ce4045',t:'MTc1NTg2MTAyMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
+
